@@ -1,10 +1,11 @@
-// Cricut Joy "stacked 3D scenery" desk calendar.
-// 12 cards (4 in wide) that stack Jan (front) -> Dec (back); each month carries one piece of a
-// mountain landscape. Every SVG has two layers: CUT (Basic Cut) and WRITE_Pen (Pen / Draw).
-import scene from './data/stacked-scenery.json';
+// Cricut Joy "stacked 3D" desk calendar.
+// 12 cards (4 in wide) that stack Jan (front) -> Dec (back); each month carries one piece of the
+// chosen theme's scene (see themes.ts). Every SVG has two layers: CUT (Basic Cut) and WRITE_Pen (Pen / Draw).
+import common from './data/common.json';
 import { strokeText, textWidth, Polyline, HersheyFont } from './hershey';
 
 export interface CricutOptions {
+  theme: string;                 // theme id from themes.ts
   year: number;
   weekStart: 'mon' | 'sun';
   writingLines: number;          // 0-5 blank lines at the bottom of each card
@@ -26,19 +27,17 @@ export interface CricutCard {
 }
 
 export const DEFAULT_OPTIONS: CricutOptions = {
+  theme: 'mountains',
   year: new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(),
   weekStart: 'mon',
   writingLines: 5,
   cover: { enabled: false, line1: 'Happy', line2: 'Birthday', name: '', showYear: true },
 };
 
-const { W, T, CARD_H, H } = scene as { W: number; T: number; CARD_H: number; H: number };
-export const PAGE = { W, H, T, CARD_H };
+const { W, T, CARD_H, H } = common as { W: number; T: number; CARD_H: number; H: number };
 
-export const SCENE_PIECES = [
-  'Picket fence', 'Cottage', 'Round tree', 'Pine trees', 'Rolling hill', 'Cypress trees',
-  'Right mountain', 'Big centre mountain', 'Left mountain', 'Cloud & birds', 'Rising sun', 'Snowy peaks',
-];
+export type ThemeData = { months: { pen: number[][]; cut: string }[] };
+export const PAGE = { W, H, T, CARD_H };
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August',
   'September', 'October', 'November', 'December'];
@@ -95,16 +94,16 @@ function coverText(opts: CricutOptions): Polyline[] {
 
 const toPolylines = (flat: number[][]): Polyline[] => flat.map(p => p.slice());
 
-export function generateCards(opts: CricutOptions): CricutCard[] {
+export function generateCards(opts: CricutOptions, theme: ThemeData): CricutCard[] {
   const cards: CricutCard[] = [];
-  const data = scene as { months: { pen: number[][]; cut: string }[]; cover: number[][]; card: string };
+  const shared = common as { cover: number[][]; card: string };
   if (opts.cover.enabled) {
     cards.push({
       key: '00', label: 'Cover', fileName: `${opts.year}_00_Cover.svg`,
-      pen: [...toPolylines(data.cover), ...coverText(opts)], cut: data.card,
+      pen: [...toPolylines(shared.cover), ...coverText(opts)], cut: shared.card,
     });
   }
-  data.months.forEach((m, i) => {
+  theme.months.forEach((m, i) => {
     const key = String(i + 1).padStart(2, '0');
     cards.push({
       key, label: MONTHS[i], fileName: `${opts.year}_${key}_${MONTHS[i]}.svg`,
