@@ -367,6 +367,14 @@ const App: React.FC = () => {
             <span className="bg-indigo-600 text-white p-1 rounded-lg text-sm">CC</span>
             <span className="text-lg">CalCraft</span>
           </h1>
+          <a
+            href="#cricut"
+            onClick={() => posthog.capture('cricut_studio_opened', { from: 'header' })}
+            className="ml-auto mr-2 px-2 py-1 text-[10px] font-black uppercase rounded bg-indigo-600 text-white hover:bg-indigo-700"
+            title="Make a Cricut Joy calendar"
+          >
+            ✂ Cricut
+          </a>
           <button
             onClick={toggleAllSections}
             className="p-1 text-slate-400 hover:text-indigo-600 transition-colors rounded-md hover:bg-indigo-50"
@@ -696,6 +704,13 @@ const App: React.FC = () => {
                 >
                   Export PNGs
                 </button>
+                <a
+                  href="#cricut"
+                  onClick={() => posthog.capture('cricut_studio_opened', { from: 'exports' })}
+                  className="block w-full px-3 py-2 bg-indigo-50 text-indigo-700 text-xs font-black rounded hover:bg-indigo-100 transition-all text-center"
+                >
+                  ✂ Cricut cut files →
+                </a>
               </div>
             )}
           </div>
