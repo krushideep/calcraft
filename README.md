@@ -24,6 +24,8 @@
   - **PDF**: Single-click multi-page PDF generation optimized for A4/A5/Custom sizes.
   - **PNG**: Export individual high-resolution months as a ZIP-ready batch.
 
+- **✂️ Cricut Studio** (`/#cricut`): Generate a **3D stacked desk calendar for the Cricut Joy** — 12 cards (4 × 6 in) that stack January → December into a layered scene. 12 themes: Mountain journey, Beach, Garden, Forest, Cats, Space, Retro games and India skylines (Bengaluru, Mumbai, Delhi, Hyderabad, Chennai). Each card has each with pen-drawn dates and blank writing lines. Optional greeting cover card (e.g. "Happy Birthday <name>"). Downloads Design Space–ready SVGs (Pen + Basic Cut layers) as a ZIP.
+
 ## 🛠️ Technology Stack
 
 - **Framework**: [React 19](https://react.dev/)
