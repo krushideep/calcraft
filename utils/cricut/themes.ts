@@ -24,6 +24,8 @@ export const THEMES: ThemeInfo[] = [
     load: () => import('./data/themes/cats.json').then(m => (m as any).default ?? m) },
   { id: "space", name: "Space", group: "Fun", labels: ["Moon craters", "Rover", "Astronaut", "Satellite dish", "Rocket", "Lunar lander", "Earthrise", "Radio telescope", "Saturn", "Comet", "Moon", "Starry horizon"],
     load: () => import('./data/themes/space.json').then(m => (m as any).default ?? m) },
+  { id: "retro", name: "Retro games", group: "Fun", labels: ["Brick blocks & coins", "Game controller", "Pixel tree", "Arcade joystick", "Treasure chest", "Handheld console", "Arcade cabinet", "Pixel castle", "Pixel rocket", "Blocky mountains", "HI-SCORE sign", "Pixel night sky"],
+    load: () => import('./data/themes/retro.json').then(m => (m as any).default ?? m) },
 ];
 
 export const themeById = (id: string) => THEMES.find(t => t.id === id) ?? THEMES[0];
