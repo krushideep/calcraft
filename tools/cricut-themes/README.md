@@ -12,6 +12,7 @@ exports `utils/cricut/data/themes/<id>.json`.
     python3 run.py cities BENGALURU MUMBAI DELHI HYDERABAD CHENNAI
     python3 run.py others BEACH GARDEN CATS FOREST SPACE
     python3 run.py retro RETRO
+    python3 run.py games GAMES
 
 The run prints `month:visible%/height` for each piece. Keep every piece clearly visible over
 the cards in front of it, and each card's height under ~147 pt so it fits the Joy mat.

@@ -26,6 +26,8 @@ export const THEMES: ThemeInfo[] = [
     load: () => import('./data/themes/space.json').then(m => (m as any).default ?? m) },
   { id: "retro", name: "Retro games", group: "Fun", labels: ["Brick blocks & coins", "Game controller", "Pixel tree", "Arcade joystick", "Treasure chest", "Handheld console", "Arcade cabinet", "Pixel castle", "Pixel rocket", "Blocky mountains", "HI-SCORE sign", "Pixel night sky"],
     load: () => import('./data/themes/retro.json').then(m => (m as any).default ?? m) },
+  { id: "games", name: "Childhood games", group: "Fun", labels: ["Island skateboard", "Highway racer", "Handheld console", "Brick platforms", "Circus big top", "Street fight", "Ice climb", "Jungle waterfall", "Desert palace", "Arcade cabinet", "Pirate cove", "Pixel night sky"],
+    load: () => import('./data/themes/games.json').then(m => (m as any).default ?? m) },
 ];
 
 export const themeById = (id: string) => THEMES.find(t => t.id === id) ?? THEMES[0];
