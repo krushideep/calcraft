@@ -3,19 +3,18 @@
 // chosen theme's scene (see themes.ts). Every SVG has two layers: CUT (Basic Cut) and WRITE_Pen (Pen / Draw).
 import common from './data/common.json';
 import { strokeText, textWidth, Polyline, HersheyFont } from './hershey';
+import type { CoverOptions } from './card5x14';
+import cats from './data/cats.json';
 
 export interface CricutOptions {
-  theme: string;                 // theme id from themes.ts
+  format: 'stacked' | 'card5x14'; // 3D stacked 4 x 6 in cards, or 5 x 14 cm cards on pre-cut sheets
+  theme: string;                 // theme id from themes.ts (stacked only)
   year: number;
   weekStart: 'mon' | 'sun';
-  writingLines: number;          // 0-5 blank lines at the bottom of each card
-  cover: {
-    enabled: boolean;
-    line1: string;               // e.g. "Happy"
-    line2: string;               // e.g. "Birthday"
-    name: string;                // e.g. "Shweta"
-    showYear: boolean;
-  };
+  writingLines: number;          // 0-5 blank lines at the bottom of each card (stacked only)
+  pairs: boolean;                // 5 x 14: two sheets per mat
+  stand: boolean;                // 5 x 14: include the no-glue stand
+  cover: CoverOptions;
 }
 
 export interface CricutCard {
@@ -31,7 +30,10 @@ export const DEFAULT_OPTIONS: CricutOptions = {
   year: new Date().getMonth() >= 9 ? new Date().getFullYear() + 1 : new Date().getFullYear(),
   weekStart: 'mon',
   writingLines: 5,
-  cover: { enabled: false, line1: 'Happy', line2: 'Birthday', name: '', showYear: true },
+  format: 'stacked',
+  pairs: true,
+  stand: true,
+  cover: { enabled: false, message: 'Happy\nBirthday', name: '', font: 'script', art: 'party', showYear: true },
 };
 
 const { W, T, CARD_H, H } = common as { W: number; T: number; CARD_H: number; H: number };
@@ -82,13 +84,49 @@ function cardText(opts: CricutOptions, month: number): Polyline[] {
   return pen;
 }
 
+type Art = { w: number; h: number; lines: number[][] };
+const placeArt = (a: Art, x: number, bottom: number, h: number): Polyline[] => {
+  const k = h / a.h;
+  return a.lines.map(l => l.map((v, i) => (i % 2 === 0 ? x + v * k : bottom - h + v * k)));
+};
+
+function roundedFrame(x0: number, y0: number, x1: number, y1: number, r: number): Polyline {
+  const p: number[] = [];
+  const arc = (cx: number, cy: number, a0: number) => {
+    for (let i = 0; i <= 8; i++) { const a = a0 + (Math.PI / 2) * (i / 8); p.push(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+  };
+  arc(x1 - r, y0 + r, -Math.PI / 2); arc(x1 - r, y1 - r, 0); arc(x0 + r, y1 - r, Math.PI / 2); arc(x0 + r, y0 + r, Math.PI);
+  p.push(p[0], p[1]);
+  return p;
+}
+
+/** Cover art + text. `party` keeps the balloons/bunting/cake layout; the others free up the card. */
 function coverText(opts: CricutOptions): Polyline[] {
-  const { line1, line2, name, showYear } = opts.cover;
+  const c = opts.cover;
   const pen: Polyline[] = [];
-  if (line1.trim()) pen.push(...fitText(line1.trim(), W / 2, T + 92, 30, 'scriptc', 180));
-  if (line2.trim()) pen.push(...fitText(line2.trim(), W / 2, T + 132, 30, 'scriptc', 180));
-  if (name.trim()) pen.push(...fitText(name.trim(), W / 2, T + 186, 40, 'scriptc', 190));
-  if (showYear) pen.push(...strokeText(String(opts.year), W / 2, T + CARD_H - 12, 7, 'futural', 'middle'));
+  const msgFont: HersheyFont = c.font === 'script' ? 'scriptc' : 'futuram';
+  const nameFont: HersheyFont = c.font === 'script' ? 'scriptc' : 'futuram';
+  const lines = c.message.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 3);
+  const name = c.font === 'print' ? c.name.trim().toUpperCase() : c.name.trim();
+  if (c.art === 'party') {
+    const ys = lines.length <= 2 ? [T + 92, T + 132] : [T + 80, T + 112, T + 144];
+    lines.forEach((t, i) => pen.push(...fitText(t, W / 2, ys[i], lines.length <= 2 ? 30 : 24, msgFont, 180)));
+    if (name) pen.push(...fitText(name, W / 2, T + 186, 40, nameFont, 190));
+  } else {
+    const catsOn = c.art === 'cats';
+    if (catsOn) {
+      const h = 96, l = cats.left as Art, r = cats.right as Art;
+      pen.push(...placeArt(l, 18, T + CARD_H - 18, h));
+      pen.push(...placeArt(r, W - 18 - (r.w * h) / r.h, T + CARD_H - 18, h));
+    }
+    if (c.art === 'frame') pen.push(roundedFrame(14, T + 14, W - 14, T + CARD_H - 14, 10));
+    const rows = [...lines.map(t => ({ t, s: 28, f: msgFont })), ...(name ? [{ t: name, s: 38, f: nameFont }] : [])];
+    const height = rows.reduce((a, r) => a + r.s * 1.25, 0) + 10 * Math.max(0, rows.length - 1);
+    const area = catsOn ? 170 : CARD_H - 40;
+    let y = T + 20 + Math.max(0, (area - height) / 2);
+    for (const r of rows) { y += r.s * 1.25; pen.push(...fitText(r.t, W / 2, y, r.s, r.f, catsOn ? 230 : 220)); y += 10; }
+  }
+  if (c.showYear) pen.push(...strokeText(String(opts.year), W / 2, T + CARD_H - (c.art === 'frame' ? 24 : 12), 7, 'futural', 'middle'));
   return pen;
 }
 
@@ -100,7 +138,7 @@ export function generateCards(opts: CricutOptions, theme: ThemeData): CricutCard
   if (opts.cover.enabled) {
     cards.push({
       key: '00', label: 'Cover', fileName: `${opts.year}_00_Cover.svg`,
-      pen: [...toPolylines(shared.cover), ...coverText(opts)], cut: shared.card,
+      pen: [...(opts.cover.art === 'party' ? toPolylines(shared.cover) : []), ...coverText(opts)], cut: shared.card,
     });
   }
   theme.months.forEach((m, i) => {
@@ -119,9 +157,9 @@ const f2 = (v: number) => (Math.round(v * 100) / 100).toString();
 
 /**
  * Cricut Design Space throws away open, stroke-only lines when it imports an SVG.
- * So each pen line becomes a hair-thin filled outline (0.5 pt wide); the Joy pen traces it as one line.
+ * So each pen line becomes a hair-thin filled outline (0.08 pt wide); the Joy pen traces both edges on top of each other.
  */
-function sliver(p: Polyline, half = 0.25): string {
+function sliver(p: Polyline, half = 0.04): string {
   const pts: [number, number][] = [];
   for (let i = 0; i < p.length; i += 2) {
     const q: [number, number] = [p[i], p[i + 1]];

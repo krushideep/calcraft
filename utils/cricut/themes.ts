@@ -10,6 +10,8 @@ export const THEMES: ThemeInfo[] = [
     load: () => import('./data/themes/garden.json').then(m => (m as any).default ?? m) },
   { id: "forest", name: "Forest", group: "Scenery", labels: ["Mushrooms", "Hedgehog", "Fox", "Rabbit on a log", "Ferns", "Owl on a stump", "Deer", "Oak tree", "Bear", "Pine pair", "Tall pines", "Mountains & moon"],
     load: () => import('./data/themes/forest.json').then(m => (m as any).default ?? m) },
+  { id: "temple", name: "Hindu temple", group: "Scenery", labels: ["Diyas", "Tulsi planter", "Striped temple wall", "Coconut palms", "Flagstaff with bells", "Temple elephant", "Pillared mandapam", "Shrine vimana", "Gopuram tower", "Clouds & birds", "Sun", "Hills"],
+    load: () => import('./data/themes/temple.json').then(m => (m as any).default ?? m) },
   { id: "bengaluru", name: "Bengaluru", group: "India skylines", labels: ["Cubbon Park benches", "Auto-rickshaw", "Rain tree", "Namma Metro", "Lalbagh Glass House", "Bangalore Palace", "Bull Temple gopuram", "Vidhana Soudha", "Tech park towers", "UB City", "World Trade Center", "Nandi Hills sunrise"],
     load: () => import('./data/themes/bengaluru.json').then(m => (m as any).default ?? m) },
   { id: "mumbai", name: "Mumbai", group: "India skylines", labels: ["Marine Drive railing", "Kaali-peeli taxi", "Coconut palm", "BEST double-decker", "Gateway of India", "Taj Mahal Palace", "Bandra-Worli Sea Link", "Rajabai Clock Tower", "CST", "High-rises", "Stacked tower", "Sunset skyline"],
